@@ -179,9 +179,12 @@ Condiciones concretas por módulo (anota los valores en esta tabla). Medido (15 
 - [ ] Las ventanas minimizadas aparecen en gris y se restauran al elegirlas.
 
 ### Dock Previews
-- [ ] Pasa el ratón por el icono de una app con varias ventanas: aparece el panel encima del Dock con sus ventanas. Con el Dock a un lado, aparece al lado.
-- [ ] Clic en una miniatura cambia a esa ventana; los botones cierran y minimizan.
-- [ ] Al salir del icono y del panel, se oculta.
+- [x] *(0.4.3)* Pasa el ratón por el icono de una app con ventanas: aparece el panel encima del Dock, sin tapar los iconos (también con el Dock en ocultación automática y con ampliación). Al pasar a otra app, el panel cambia a la suya; una app sin ventanas no muestra nada.
+- [x] *(0.4.3)* Funciona igual después de que el Dock se oculte y vuelva a aparecer varias veces.
+- [x] *(0.4.3)* Con muchas ventanas (10 de TextEdit) se reparten en filas sin salirse de la pantalla; a partir de 3 filas, el panel tiene desplazamiento.
+- [ ] Con el Dock a un lado (izquierda o derecha), el panel aparece al lado.
+- [x] Clic en una miniatura cambia a esa ventana y cierra el panel. Falta probar los botones de cerrar y minimizar.
+- [x] Al salir del icono y del panel, se oculta; si el Dock avisa tarde con el ratón ya fuera, no se vuelve a abrir.
 - [ ] Opción «Al hacer clic en el icono de la app que está delante» → «Ocultar la app» / «Minimizar sus ventanas»: funciona solo con la app que está delante, y con «Nada» los clics no se interceptan.
 - [ ] Reinicia el Dock (`killall Dock`): las vistas previas siguen funcionando.
 
