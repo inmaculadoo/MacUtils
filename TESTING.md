@@ -147,6 +147,9 @@ Condiciones concretas por módulo (anota los valores en esta tabla). Medido (15 
 - [ ] Carpeta fijada (Ajustes → Bandeja): soltar archivos encima los **copia** allí.
 - [ ] *(0.3.5)* **Notch**: pasa el ratón por el notch (donde la cámara): se abre la bandeja. Baja hasta ella y sigue abierta; aléjate y se cierra. Si la abriste con ⌃⌥⌘S o arrastrando, no se cierra al salir. Se quita en Ajustes → Shelf.
 - [ ] Con el notch, arrastra un archivo de la bandeja a una carpeta: la bandeja no se cierra mientras arrastras.
+- [ ] *(0.5.0)* Música: con Spotify (o Música) sonando, pasa el ratón por el notch: arriba de la bandeja salen título y artista, y los botones anterior / pausa / siguiente funcionan. La primera vez macOS pide permiso para controlar Spotify: acéptalo tú.
+- [ ] Cambia de canción con la bandeja abierta: el título se actualiza solo. Sin nada sonando pone «No suena nada».
+- [ ] Abierta con ⌃⌥⌘S o arrastrando, la bandeja no muestra la fila de música.
 - [ ] Conecta o desconecta la pantalla externa y cierra/abre la tapa: la zona del notch sigue funcionando en la pantalla del Mac.
 - [ ] Batería: la zona del notch la vigila el sistema (tracking area), no la app.
 
@@ -171,6 +174,14 @@ Condiciones concretas por módulo (anota los valores en esta tabla). Medido (15 
 - [ ] Pasada la duración, el Mac vuelve a dormirse solo (lo libera el sistema) y al abrir el menú pone "Despierto: apagado".
 - [ ] "Mientras esté abierta" → marca una app: con ella abierta hay aserción ("trigger app open"); al cerrarla desaparece.
 - [ ] Batería: sin sesión ni apps elegidas, CPU 0,0 % e idlew igual que sin el módulo.
+
+### Micrófono (0.5.0)
+- [x] Menú → «Silenciar micrófono»: el micrófono queda silenciado, aparece un micrófono tachado en la barra y la opción pasa a «Activar micrófono». *(probado por accesibilidad)*
+- [ ] ⌃⌥⌘M silencia y vuelve a activar.
+- [ ] Clic en el micrófono tachado: se activa y el icono desaparece.
+- [ ] Silenciado, conecta unos AirPods: el micrófono de los AirPods también queda silenciado.
+- [ ] Desactivar el módulo con el micrófono silenciado lo vuelve a activar.
+- [ ] En una videollamada, el otro lado deja de oírte al silenciar.
 
 ### Switcher
 - [ ] ⌥Tab muestra las ventanas del Space actual ordenadas por uso reciente; soltar ⌥ cambia a la seleccionada. Un ⌥Tab rápido va a la ventana anterior.

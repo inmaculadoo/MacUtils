@@ -19,6 +19,11 @@ struct ShelfSettingsView: View {
                     get: { settings.showOnNotchHover },
                     set: { v in model.update(ShelfSettings.self, module: ShelfModule.id) { $0.showOnNotchHover = v } }
                 ))
+                Toggle(L("shelf.settings.showMusic"), isOn: Binding(
+                    get: { settings.showMusic },
+                    set: { v in model.update(ShelfSettings.self, module: ShelfModule.id) { $0.showMusic = v } }
+                ))
+                .disabled(!settings.showOnNotchHover)
                 HStack {
                     Text(L("shelf.settings.shortcut"))
                     Spacer()

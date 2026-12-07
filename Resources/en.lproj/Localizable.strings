@@ -344,3 +344,22 @@
 "capture.error.permission" = "Check that Conde All In One has the Screen Recording permission (System Settings → Privacy & Security). If you just granted it, quit the app and open it again.";
 "capture.noText.title" = "No text found";
 "capture.noText.message" = "The region has no readable text. The clipboard was not changed.";
+
+/* Mic */
+"module.mic.title" = "Microphone — mute with a shortcut";
+"module.mic.summary" = "Mutes the microphone in every app with a shortcut and shows it in the menu bar. Costs nothing at rest.";
+"settings.tab.mic" = "Microphone";
+"mic.menu.mute" = "Mute Microphone";
+"mic.menu.unmute" = "Unmute Microphone";
+"mic.indicator" = "Microphone muted (click to unmute)";
+"mic.settings.behaviour" = "Behaviour";
+"mic.settings.shortcut" = "Shortcut to mute or unmute";
+"mic.settings.indicator" = "Show a crossed-out microphone in the menu bar while muted";
+"mic.settings.hint" = "Mutes the microphone the system uses; if you switch microphones (for example, connect AirPods) while muted, the new one is muted too. Turning the module off unmutes.";
+
+/* Shelf music */
+"shelf.music.nothing" = "Nothing playing";
+"shelf.music.previous" = "Previous";
+"shelf.music.playPause" = "Play or pause";
+"shelf.music.next" = "Next";
+"shelf.settings.showMusic" = "Show music controls when it opens from the notch (title and artist from Spotify or Music)";

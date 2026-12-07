@@ -5,3 +5,6 @@
 
 /* Audio */
 "NSAudioCaptureUsageDescription" = "Conde All In One changes the volume and output of individual apps. Audio is processed live and never recorded.";
+
+/* Music in the notch */
+"NSAppleEventsUsageDescription" = "Conde All In One asks Spotify or Music what is playing, to show it in the notch. It changes nothing in them.";

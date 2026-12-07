@@ -64,8 +64,12 @@ public struct ShelfSettings: ModuleSettings {
     public var showOnDrag: Bool
     /// Hovering the notch opens the shelf; leaving it closes it again.
     public var showOnNotchHover: Bool
+    /// Music controls (and what is playing) when the shelf opens from the notch.
+    public var showMusic: Bool
 
-    public init(shortcut: KeyCombo?, pinnedFolders: [String], showOnDrag: Bool, showOnNotchHover: Bool = true) {
+    public init(shortcut: KeyCombo?, pinnedFolders: [String], showOnDrag: Bool, showOnNotchHover: Bool = true,
+                showMusic: Bool = true) {
+        self.showMusic = showMusic
         self.shortcut = shortcut
         self.pinnedFolders = pinnedFolders
         self.showOnDrag = showOnDrag
@@ -78,7 +82,7 @@ public struct ShelfSettings: ModuleSettings {
         showOnDrag: true
     )
 
-    enum CodingKeys: String, CodingKey { case shortcut, pinnedFolders, showOnDrag, showOnNotchHover }
+    enum CodingKeys: String, CodingKey { case shortcut, pinnedFolders, showOnDrag, showOnNotchHover, showMusic }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -86,6 +90,7 @@ public struct ShelfSettings: ModuleSettings {
         pinnedFolders = c.value(.pinnedFolders, or: [])
         showOnDrag = c.value(.showOnDrag, or: true)
         showOnNotchHover = c.value(.showOnNotchHover, or: true)
+        showMusic = c.value(.showMusic, or: true)
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -94,6 +99,7 @@ public struct ShelfSettings: ModuleSettings {
         try c.encode(pinnedFolders, forKey: .pinnedFolders)
         try c.encode(showOnDrag, forKey: .showOnDrag)
         try c.encode(showOnNotchHover, forKey: .showOnNotchHover)
+        try c.encode(showMusic, forKey: .showMusic)
     }
 
     public mutating func pin(_ path: String) {
@@ -157,5 +163,62 @@ public enum NotchHover {
         let gapBottom = panel.maxY
         let inGap = y <= gapTop + 1 && y >= gapBottom - 1 && x >= max(notch.minX, panel.minX) && x <= min(notch.maxX, panel.maxX)
         return inside(notch) || inside(panel) || inGap
+    }
+}
+
+/// What is playing, for the notch's music controls (SPEC §4.4).
+public struct NowPlaying: Equatable, Sendable {
+    public var title: String
+    public var artist: String
+    public var isPlaying: Bool
+    /// Bundle id of the player that reported it.
+    public var player: String
+
+    public init(title: String, artist: String, isPlaying: Bool, player: String) {
+        self.title = title
+        self.artist = artist
+        self.isPlaying = isPlaying
+        self.player = player
+    }
+}
+
+/// Reads now-playing info without private APIs: MediaRemote is closed to
+/// third-party apps on recent macOS, so it comes from the notifications that
+/// Spotify and Music post on every change, or from a one-off AppleScript
+/// query when the notch opens before any notification arrived.
+public enum NowPlayingParser {
+    public static let spotifyBundle = "com.spotify.client"
+    public static let musicBundle = "com.apple.Music"
+    /// Distributed notification names, posted only when playback changes.
+    public static let notifications: [String: String] = [
+        "com.spotify.client.PlaybackStateChanged": spotifyBundle,
+        "com.apple.Music.playerInfo": musicBundle,
+    ]
+
+    /// From a notification's userInfo ("Name", "Artist", "Player State").
+    /// Nil when stopped or when there is no track.
+    public static func parse(notification name: String, userInfo: [String: Any]) -> NowPlaying? {
+        guard let player = notifications[name] else { return nil }
+        let state = userInfo["Player State"] as? String ?? ""
+        guard state != "Stopped", let title = userInfo["Name"] as? String, !title.isEmpty else { return nil }
+        return NowPlaying(title: title, artist: userInfo["Artist"] as? String ?? "",
+                          isPlaying: state == "Playing", player: player)
+    }
+
+    /// From the AppleScript query's result: "title\nartist\nstate".
+    public static func parse(appleScript text: String, player: String) -> NowPlaying? {
+        let parts = text.components(separatedBy: "\n")
+        guard parts.count >= 3, !parts[0].isEmpty, parts[2] != "stopped" else { return nil }
+        return NowPlaying(title: parts[0], artist: parts[1], isPlaying: parts[2] == "playing", player: player)
+    }
+
+    /// The AppleScript that asks `bundle` for the current track.
+    public static func query(bundle: String) -> String {
+        """
+        tell application id "\\(bundle)"
+            if player state is stopped then return "" & linefeed & "" & linefeed & "stopped"
+            return (name of current track) & linefeed & (artist of current track) & linefeed & (player state as text)
+        end tell
+        """
     }
 }

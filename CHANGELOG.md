@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.5.0] — Microphone mute and music in the notch
+
+### Added
+- **Mic** module (SPEC §4.14): ⌃⌥⌘M (or the menu) mutes the microphone in
+  every app, with a crossed-out microphone in the menu bar while muted
+  (click it to unmute). Uses the input device's mute switch, or its volume
+  at 0 when it has none. While muted, a CoreAudio listener mutes a new
+  default input too (AirPods connected); the listener and the indicator
+  exist only while muted, and turning the module off unmutes. Logic in
+  `Mic.swift` with tests.
+- **Shelf**: when it opens from the notch, a music row shows what Spotify or
+  Music is playing (title, artist) with previous / play-pause / next. The
+  track comes from the notifications those apps post on every change, or a
+  one-off AppleScript query when the notch opens first (macOS asks once for
+  permission to control the player); MediaRemote is closed to third-party
+  apps. The buttons post the system media keys, so they drive any player.
+  Option in Settings → Shelf. Parsing in `NowPlayingParser` with tests.
+
 ## [0.4.4] — Fixes from a code review
 
 ### Fixed

@@ -98,6 +98,8 @@ El orden sigue el plan de fases (§5). Cada módulo indica su mecanismo y su cos
 - Mecanismo: monitor global de `leftMouseDragged` (solo dispara durante arrastres). En el primer evento de cada arrastre compara `NSPasteboard(name: .drag).changeCount`. Si cambió, muestra el `NSPanel` no activante.
 - También se abre con un atajo.
 
+- Música en el notch: título y artista de Spotify o Música (de sus notificaciones de cambio o una consulta AppleScript puntual; MediaRemote está cerrado a terceros) y botones anterior / pausa / siguiente con las teclas multimedia del sistema.
+
 ### 4.5 Switcher — AltTab con vista previa
 - ⌥Tab (configurable) muestra las ventanas de todas las apps del Space actual con miniatura y título. Se puede buscar escribiendo y cerrar, minimizar o salir de la app con teclas.
 - Mecanismo: la lista de ventanas sale de AX (cacheada e invalidada por `AXObserver`: ventana creada, destruida o enfocada). Las miniaturas se capturan con `SCScreenshotManager` **solo al abrir el switcher**, se cachean y se invalidan cuando la ventana cambia. Hay un modo sin miniaturas (sin permiso de Grabación de pantalla).
@@ -162,6 +164,10 @@ El orden sigue el plan de fases (§5). Cada módulo indica su mecanismo y su cos
 - Mecanismo: aserciones de IOKit (`IOPMAssertionCreateWithProperties`). Una sesión con duración entrega el tiempo al sistema (`kIOPMAssertionTimeoutKey` + `TimeoutActionRelease`), así que la app no usa ningún timer. Las apps se siguen con las notificaciones de NSWorkspace de abrir/cerrar app, solo si hay alguna elegida.
 - Fuera de alcance: disparadores por uso de CPU, red o descargas (exigirían muestrear) y el modo tapa cerrada sin pantalla externa (necesita privilegios).
 - Coste en reposo: 0.
+
+### 4.14 Micrófono — silenciar con un atajo
+- Un atajo (⌃⌥⌘M) o el menú silencia el micrófono del sistema en todas las apps; un micrófono tachado en la barra lo indica mientras dura.
+- Mecanismo: CoreAudio, interruptor de silencio del dispositivo de entrada (o volumen a 0 si no tiene). Mientras está silenciado, un listener del dispositivo por defecto silencia también el nuevo si cambia. Coste en reposo: 0.
 
 ## 5. Fases
 

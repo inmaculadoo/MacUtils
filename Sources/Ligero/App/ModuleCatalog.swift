@@ -16,6 +16,7 @@ enum ModuleCatalog {
             AudioModule.descriptor,
             RibbonModule.descriptor,
             AwakeModule.descriptor,
+            MicModule.descriptor,
         ]
     }
 }
@@ -45,6 +46,8 @@ enum SettingsPanes {
                          view: AnyView(RibbonSettingsView(model: model))),
             SettingsPane(id: AwakeModule.id, titleKey: "settings.tab.awake", symbol: "cup.and.saucer",
                          view: AnyView(AwakeSettingsView(model: model))),
+            SettingsPane(id: MicModule.id, titleKey: "settings.tab.mic", symbol: "mic.slash",
+                         view: AnyView(MicSettingsView(model: model))),
         ]
     }
 }

@@ -32,6 +32,7 @@ final class ShelfModule: LigeroModule, MenuContributing, SettingsReloadable {
     /// both the notch and the panel.
     private var shownByHover: LRect?
     private var notch: NotchHotspot?
+    private var music: NowPlayingCenter?
     private var hideCheck: Task<Void, Never>?
 
     init(context: AppContext) {
@@ -50,6 +51,13 @@ final class ShelfModule: LigeroModule, MenuContributing, SettingsReloadable {
         }
         if let combo = settings.shortcut {
             hotKey = context.hotKeys.register(combo) { [weak self] in self?.toggle() }
+        }
+        if settings.showOnNotchHover, settings.showMusic {
+            let center = NowPlayingCenter()
+            center.onChange = { [weak self] playing in self?.viewModel.nowPlaying = playing }
+            center.start()
+            music = center
+            viewModel.onMedia = { [weak self] key in self?.music?.press(key) }
         }
         if settings.showOnNotchHover {
             let hotspot = NotchHotspot()
@@ -85,13 +93,18 @@ final class ShelfModule: LigeroModule, MenuContributing, SettingsReloadable {
         hideCheck = nil
         notch?.stop()
         notch = nil
+        music?.stop()
+        music = nil
+        viewModel.nowPlaying = nil
+        viewModel.onMedia = { _ in }
     }
 
     // MARK: Notch hover
 
     private func notchEntered(_ rect: LRect) {
         guard panel?.isVisible != true else { return }
-        show()
+        music?.refreshIfNeeded()
+        show(withMusic: music != nil)
         shownByHover = rect
     }
 
@@ -130,8 +143,15 @@ final class ShelfModule: LigeroModule, MenuContributing, SettingsReloadable {
     }
 
     func show() {
+        show(withMusic: false)
+    }
+
+    /// The music row only appears when the shelf opens from the notch.
+    func show(withMusic: Bool) {
         let panel = self.panel ?? makePanel()
         self.panel = panel
+        viewModel.showMusic = withMusic
+        panel.setContentSize(NSSize(width: 420, height: ShelfViewModel.height(withMusic: withMusic)))
         viewModel.prune()
         position(panel)
         panel.orderFrontRegardless()
@@ -191,7 +211,13 @@ final class ShelfViewModel: ObservableObject {
     @Published private(set) var shelf = ShelfModel()
     @Published var pinnedFolders: [URL] = []
     @Published var targeted = false
+    @Published var showMusic = false
+    @Published var nowPlaying: NowPlaying?
     var onClose: @MainActor () -> Void = {}
+    var onMedia: @MainActor (NowPlayingCenter.Key) -> Void = { _ in }
+
+    static let musicRowHeight: CGFloat = 44
+    static func height(withMusic: Bool) -> CGFloat { withMusic ? 130 + musicRowHeight : 130 }
 
     func prune() {
         shelf.prune { FileManager.default.fileExists(atPath: $0) }
@@ -229,8 +255,32 @@ final class ShelfViewModel: ObservableObject {
 struct ShelfView: View {
     @ObservedObject var model: ShelfViewModel
 
+    private var musicRow: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "music.note").foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(model.nowPlaying?.title ?? L("shelf.music.nothing")).font(.callout).lineLimit(1)
+                if let artist = model.nowPlaying?.artist, !artist.isEmpty {
+                    Text(artist).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                }
+            }
+            Spacer()
+            Button { model.onMedia(.previous) } label: { Image(systemName: "backward.fill") }
+                .buttonStyle(.borderless).help(L("shelf.music.previous"))
+            Button { model.onMedia(.playPause) } label: {
+                Image(systemName: model.nowPlaying?.isPlaying == true ? "pause.fill" : "play.fill")
+            }
+            .buttonStyle(.borderless).help(L("shelf.music.playPause"))
+            Button { model.onMedia(.next) } label: { Image(systemName: "forward.fill") }
+                .buttonStyle(.borderless).help(L("shelf.music.next"))
+        }
+        .font(.title3)
+        .frame(height: ShelfViewModel.musicRowHeight - 8)
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
+            if model.showMusic { musicRow }
             HStack {
                 Text(L("shelf.title")).font(.headline)
                 Spacer()
@@ -260,7 +310,7 @@ struct ShelfView: View {
             }
         }
         .padding(12)
-        .frame(width: 420, height: 130)
+        .frame(width: 420, height: ShelfViewModel.height(withMusic: model.showMusic))
         .background(
             RoundedRectangle(cornerRadius: 14)
                 .fill(.regularMaterial)

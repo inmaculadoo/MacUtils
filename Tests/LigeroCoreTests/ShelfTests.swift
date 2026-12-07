@@ -57,3 +57,28 @@ final class ShelfTests: XCTestCase {
         XCTAssertEqual(SettingsCoding.decode(ShelfSettings.self, from: Data("{}".utf8)).shortcut, ShelfSettings.default.shortcut)
     }
 }
+
+final class NowPlayingTests: XCTestCase {
+    func testSpotifyAndMusicNotifications() {
+        let spotify = NowPlayingParser.parse(notification: "com.spotify.client.PlaybackStateChanged",
+                                             userInfo: ["Name": "Song", "Artist": "Band", "Player State": "Playing"])
+        XCTAssertEqual(spotify, NowPlaying(title: "Song", artist: "Band", isPlaying: true, player: "com.spotify.client"))
+        let music = NowPlayingParser.parse(notification: "com.apple.Music.playerInfo",
+                                           userInfo: ["Name": "Track", "Player State": "Paused"])
+        XCTAssertEqual(music?.isPlaying, false)
+        XCTAssertEqual(music?.artist, "")
+    }
+
+    func testStoppedOrUnknownIsNil() {
+        XCTAssertNil(NowPlayingParser.parse(notification: "com.spotify.client.PlaybackStateChanged",
+                                            userInfo: ["Name": "Song", "Player State": "Stopped"]))
+        XCTAssertNil(NowPlayingParser.parse(notification: "other", userInfo: ["Name": "x", "Player State": "Playing"]))
+    }
+
+    func testAppleScriptResult() {
+        XCTAssertEqual(NowPlayingParser.parse(appleScript: "Song\nBand\nplaying", player: "p"),
+                       NowPlaying(title: "Song", artist: "Band", isPlaying: true, player: "p"))
+        XCTAssertNil(NowPlayingParser.parse(appleScript: "\n\nstopped", player: "p"))
+        XCTAssertNil(NowPlayingParser.parse(appleScript: "", player: "p"))
+    }
+}

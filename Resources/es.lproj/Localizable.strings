@@ -344,3 +344,22 @@
 "capture.error.permission" = "Comprueba que Conde All In One tiene el permiso de Grabación de pantalla (Ajustes del Sistema → Privacidad y seguridad). Si acabas de darlo, sal de la app y vuelve a abrirla.";
 "capture.noText.title" = "No se ha encontrado texto";
 "capture.noText.message" = "La zona no tiene texto legible. El portapapeles no ha cambiado.";
+
+/* Mic */
+"module.mic.title" = "Micrófono — silenciar con un atajo";
+"module.mic.summary" = "Silencia el micrófono en todas las apps con un atajo y lo indica en la barra de menús. No gasta nada en reposo.";
+"settings.tab.mic" = "Micrófono";
+"mic.menu.mute" = "Silenciar micrófono";
+"mic.menu.unmute" = "Activar micrófono";
+"mic.indicator" = "Micrófono silenciado (clic para activarlo)";
+"mic.settings.behaviour" = "Comportamiento";
+"mic.settings.shortcut" = "Atajo para silenciar o activar";
+"mic.settings.indicator" = "Mostrar un micrófono tachado en la barra de menús mientras está silenciado";
+"mic.settings.hint" = "Silencia el micrófono que usa el sistema; si cambias de micrófono (por ejemplo, conectas unos AirPods) mientras está silenciado, el nuevo también se silencia. Al desactivar el módulo, el micrófono vuelve a activarse.";
+
+/* Shelf music */
+"shelf.music.nothing" = "No suena nada";
+"shelf.music.previous" = "Anterior";
+"shelf.music.playPause" = "Reproducir o pausar";
+"shelf.music.next" = "Siguiente";
+"shelf.settings.showMusic" = "Mostrar controles de música al abrirla desde el notch (título y artista de Spotify o Música)";
