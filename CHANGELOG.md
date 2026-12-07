@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.4.3] — Dock Previews that keep working
+
+### Fixed
+- **Dock Previews** stopped after the first time an auto-hiding Dock hid:
+  the Dock destroys its icon list when it hides and builds a new one, and the
+  observer was registered on the old list. It is now registered on the
+  Dock's application element and uses the list each notification carries.
+- The panel was placed from the hovered icon while an auto-hiding Dock was
+  still sliding in, so it landed on top of the icons, covered them and the
+  Dock stopped reporting the icon under the mouse (moving to another app
+  kept the first app's preview). It is now placed at the depth the shown
+  Dock covers, from the Dock's own settings (`DockPlacement`, with tests).
+- A late "hovered icon changed" after the mouse had left the Dock reopened
+  the panel and left it open; notifications away from the Dock are ignored.
+- Many windows made a single row wider than the screen; they now wrap into
+  rows (scrolling past three), sized up front (`DockPreviewLayout`, with
+  tests) instead of asking SwiftUI for a size that could still be the
+  previous app's.
+- Clicking a thumbnail now also closes the panel, and the optional "click
+  the active app's icon" action only acts on clicks that land on the Dock.
+
 ## [0.4.2] — No more experimental labels
 
 ### Changed
