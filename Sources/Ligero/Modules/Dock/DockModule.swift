@@ -355,7 +355,7 @@ private func clickTapCallback(proxy: CGEventTapProxy, type: CGEventType, event: 
     let tap = Unmanaged<ClickTap>.fromOpaque(refcon).takeUnretainedValue()
     let swallow: Bool = MainActor.assumeIsolated {
         switch type {
-        case .tapDisabledByTimeout:
+        case .tapDisabledByTimeout, .tapDisabledByUserInput:
             tap.reenable()
             return false
         case .leftMouseDown:

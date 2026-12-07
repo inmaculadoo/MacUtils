@@ -1,5 +1,33 @@
 # Changelog
 
+## [0.4.4] — Fixes from a code review
+
+### Fixed
+- **Settings**: changing a setting restarted the module and lost its live
+  state: Ribbon left tiling mode (every window jumped back), a running Awake
+  session ended, the Shelf lost its items. Those three modules now reload
+  their settings in place (`SettingsReloadable`). The gap sliders of Snap and
+  Ribbon save on release instead of restarting the module at every step.
+- **Windows** (Snap drag to edges, Switcher, Dock): apps launched after
+  Conde All In One that didn't answer Accessibility at launch were never
+  observed; they now are when they first become active.
+- **Ribbon**: a closed window could stay in the strip as a gap: its id is now
+  looked up from the cache when the closed element can't report it.
+- **Switcher**: thumbnails of the window you just left are refreshed, and
+  windows of hidden (⌘H) apps are listed again.
+- **Awake**: a "while open" app that quits no longer keeps the Mac awake.
+- **Scroll / Ribbon / Dock**: event taps disabled by macOS for user input are
+  re-enabled; a Scroll tap that failed to install is retried on the next
+  mouse connection.
+- **Capture**: a capture or OCR still running when the module is turned off
+  is cancelled instead of writing to the clipboard afterwards.
+- **Downloads**: a folder name is saved when its field loses focus, as the
+  field promised (it only saved on Return).
+
+### Known
+- Ribbon doesn't follow display changes while the mode is on (turn it off
+  and on again after plugging or unplugging a display).
+
 ## [0.4.3] — Dock Previews that keep working
 
 ### Fixed

@@ -42,13 +42,9 @@ struct SnapSettingsView: View {
                 ))
                 HStack {
                     Text(L("settings.snap.gap"))
-                    Slider(value: Binding(
-                        get: { settings.gap },
-                        set: { value in model.update(SnapSettings.self, module: SnapModule.id) { $0.gap = value.rounded() } }
-                    ), in: 0...SnapSettings.maxGap, step: 2)
-                    Text(L("settings.snap.gapValue", Int(settings.gap)))
-                        .monospacedDigit()
-                        .frame(width: 50, alignment: .trailing)
+                    CommittingSlider(value: settings.gap, range: 0...SnapSettings.maxGap, step: 2,
+                                     label: { L("settings.snap.gapValue", Int($0)) },
+                                     commit: { v in model.update(SnapSettings.self, module: SnapModule.id) { $0.gap = v } })
                 }
             }
         }

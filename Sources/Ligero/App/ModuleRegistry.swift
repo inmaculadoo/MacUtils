@@ -26,6 +26,14 @@ protocol EnabledByUser: AnyObject {
     func userEnabled()
 }
 
+/// A module that can take new settings in place. Restarting it instead
+/// would lose live state: Ribbon's tiling mode (windows jump back), an
+/// Awake session, the items on the Shelf.
+@MainActor
+protocol SettingsReloadable: AnyObject {
+    func reloadSettings()
+}
+
 /// App-level actions modules may trigger. Bound late by AppDelegate.
 @MainActor
 final class AppActions {
@@ -152,6 +160,11 @@ final class ModuleRegistry {
 
     /// Stops and recreates a module so it picks up new settings.
     func restart(_ id: String) {
+        if let module = running[id] as? SettingsReloadable {
+            module.reloadSettings()
+            Log.modules.info("Reloaded settings of \(id, privacy: .public)")
+            return
+        }
         stopModule(id)
         apply()
     }

@@ -12,7 +12,7 @@ import LigeroCore
 /// All placement math is the tested `RibbonStrip` model in LigeroCore; this
 /// file only reads/writes AX frames, and only for windows whose target changed.
 @MainActor
-final class RibbonModule: LigeroModule, MenuContributing {
+final class RibbonModule: LigeroModule, MenuContributing, SettingsReloadable {
     static let id = "ribbon"
     static let requiredPermissions: Set<Permission> = [.accessibility]
 
@@ -21,7 +21,7 @@ final class RibbonModule: LigeroModule, MenuContributing {
     }
 
     private let context: AppContext
-    private let settings: RibbonSettings
+    private var settings: RibbonSettings
     private let service = WindowService.shared
     private var tokens: [HotKeyToken] = []
 
@@ -65,6 +65,37 @@ final class RibbonModule: LigeroModule, MenuContributing {
             guard let combo = settings.shortcuts[action] else { continue }
             if let t = context.hotKeys.register(combo, action: { [weak self] in self?.perform(action) }) { tokens.append(t) }
         }
+    }
+
+    /// Settings changed: apply them without leaving the tiling mode (a
+    /// restart would put every window back where it was).
+    func reloadSettings() {
+        for t in tokens { context.hotKeys.unregister(t) }
+        tokens.removeAll()
+        settings = context.settings.load(RibbonSettings.self, module: Self.id)
+        for action in RibbonAction.allCases {
+            guard let combo = settings.shortcuts[action] else { continue }
+            if let t = context.hotKeys.register(combo, action: { [weak self] in self?.perform(action) }) { tokens.append(t) }
+        }
+        guard active else { return }
+        for key in Array(strips.keys) {
+            strips[key]?.gap = settings.gap
+            strips[key]?.defaultWidth = settings.defaultWidth
+        }
+        // Newly excluded apps leave the strip where they are.
+        for (id, element) in elements {
+            var pid: pid_t = 0
+            AXUIElementGetPid(element, &pid)
+            if let bundle = NSRunningApplication(processIdentifier: pid)?.bundleIdentifier,
+               settings.excludedApps.contains(bundle) { letGo(id) }
+        }
+        if settings.gestureScroll, gesture == nil {
+            gesture = RibbonGestureTap { [weak self] dx in self?.gestureScroll(dx) ?? false }
+        } else if !settings.gestureScroll {
+            gesture?.invalidate()
+            gesture = nil
+        }
+        layoutAll()
     }
 
     func stop() {
@@ -588,7 +619,7 @@ private func ribbonGestureCallback(proxy: CGEventTapProxy, type: CGEventType, ev
                                    refcon: UnsafeMutableRawPointer?) -> Unmanaged<CGEvent>? {
     guard let refcon else { return Unmanaged.passUnretained(event) }
     let tap = Unmanaged<RibbonGestureTap>.fromOpaque(refcon).takeUnretainedValue()
-    if type == .tapDisabledByTimeout {
+    if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
         MainActor.assumeIsolated { tap.reenable() }
         return Unmanaged.passUnretained(event)
     }

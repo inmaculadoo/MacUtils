@@ -110,13 +110,18 @@ private struct FolderNameField: View {
     let initial: String
     let commit: @MainActor (String) -> Void
     @State private var text = ""
+    @FocusState private var focused: Bool
 
     var body: some View {
         TextField(L("downloads.settings.folderName"), text: $text)
             .labelsHidden()
             .frame(width: 160)
+            .focused($focused)
             .onAppear { text = initial }
             .onSubmit(save)
+            .onChange(of: focused) { _, isFocused in
+                if !isFocused { save() }
+            }
     }
 
     private func save() {

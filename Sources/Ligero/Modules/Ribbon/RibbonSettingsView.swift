@@ -35,8 +35,9 @@ struct RibbonSettingsView: View {
                 }
                 HStack {
                     Text(L("ribbon.settings.gap"))
-                    Slider(value: Binding(get: { settings.gap }, set: { v in update { $0.gap = v.rounded() } }), in: 0...40, step: 2)
-                    Text(L("settings.snap.gapValue", Int(settings.gap))).monospacedDigit().frame(width: 50, alignment: .trailing)
+                    CommittingSlider(value: settings.gap, range: 0...40, step: 2,
+                                     label: { L("settings.snap.gapValue", Int($0)) },
+                                     commit: { v in update { $0.gap = v } })
                 }
                 Toggle(L("ribbon.settings.gesture"), isOn: Binding(
                     get: { settings.gestureScroll }, set: { v in update { $0.gestureScroll = v } }

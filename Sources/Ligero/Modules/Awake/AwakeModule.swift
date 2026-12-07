@@ -11,7 +11,7 @@ import LigeroCore
 /// NSWorkspace launch/terminate notifications, only while at least one
 /// trigger app is set.
 @MainActor
-final class AwakeModule: LigeroModule, MenuContributing {
+final class AwakeModule: LigeroModule, MenuContributing, SettingsReloadable {
     static let id = "awake"
     static let requiredPermissions: Set<Permission> = []
 
@@ -101,7 +101,9 @@ final class AwakeModule: LigeroModule, MenuContributing {
     }
 
     private var runningBundles: Set<String> {
-        Set(NSWorkspace.shared.runningApplications.compactMap(\.bundleIdentifier))
+        // At didTerminate the quitting app can still be listed: skip it, or
+        // its "while open" assertion would outlive it.
+        Set(NSWorkspace.shared.runningApplications.filter { !$0.isTerminated }.compactMap(\.bundleIdentifier))
     }
 
     private func evaluateApps() {
@@ -123,8 +125,32 @@ final class AwakeModule: LigeroModule, MenuContributing {
 
     private func setKeepDisplayOn(_ on: Bool) {
         change { $0.keepDisplayOn = on }
-        // Re-create the assertions with the new type; a timed session keeps
-        // its end time.
+        applyDisplay(on)
+    }
+
+    /// Settings changed in the Settings window: apply them without ending a
+    /// running session.
+    func reloadSettings() {
+        let new = context.settings.load(AwakeSettings.self, module: Self.id)
+        let displayChanged = new.keepDisplayOn != settings.keepDisplayOn
+        let triggersChanged = new.triggerApps != settings.triggerApps
+        settings = new
+        if let hotKey { context.hotKeys.unregister(hotKey) }
+        hotKey = nil
+        if let combo = settings.shortcut {
+            hotKey = context.hotKeys.register(combo) { [weak self] in self?.toggleIndefinitely() }
+        }
+        if displayChanged { applyDisplay(settings.keepDisplayOn) }
+        if triggersChanged {
+            if let id = appsAssertion { IOPMAssertionRelease(id) }
+            appsAssertion = nil
+            updateAppWatch()
+        }
+    }
+
+    /// Re-creates the assertions with the new type; a timed session keeps
+    /// its end time.
+    private func applyDisplay(_ on: Bool) {
         if let s = currentSession, let id = sessionAssertion {
             IOPMAssertionRelease(id)
             sessionAssertion = Self.assert(name: "Conde All In One: keep awake", display: on,

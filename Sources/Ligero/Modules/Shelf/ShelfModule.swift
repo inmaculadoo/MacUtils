@@ -10,7 +10,7 @@ import UniformTypeIdentifiers
 /// per gesture (first dragged event). The panel is created the first time it
 /// is needed and then only hidden and shown.
 @MainActor
-final class ShelfModule: LigeroModule, MenuContributing {
+final class ShelfModule: LigeroModule, MenuContributing, SettingsReloadable {
     static let id = "shelf"
     static let requiredPermissions: Set<Permission> = []
 
@@ -21,7 +21,7 @@ final class ShelfModule: LigeroModule, MenuContributing {
     }
 
     private let context: AppContext
-    private let settings: ShelfSettings
+    private var settings: ShelfSettings
     private var monitor: Any?
     private var hotKey: HotKeyToken?
     private var detector = DragDetector(changeCount: NSPasteboard(name: .drag).changeCount)
@@ -61,6 +61,22 @@ final class ShelfModule: LigeroModule, MenuContributing {
     }
 
     func stop() {
+        removeTriggers()
+        shownByHover = nil
+        panel?.orderOut(nil)
+        panel = nil
+    }
+
+    /// Settings changed: rebuild the triggers but keep the panel and the
+    /// items already on the shelf.
+    func reloadSettings() {
+        removeTriggers()
+        settings = context.settings.load(ShelfSettings.self, module: Self.id)
+        viewModel.pinnedFolders = settings.pinnedFolders.map { URL(fileURLWithPath: $0, isDirectory: true) }
+        start()
+    }
+
+    private func removeTriggers() {
         if let monitor { NSEvent.removeMonitor(monitor) }
         monitor = nil
         if let hotKey { context.hotKeys.unregister(hotKey) }
@@ -69,9 +85,6 @@ final class ShelfModule: LigeroModule, MenuContributing {
         hideCheck = nil
         notch?.stop()
         notch = nil
-        shownByHover = nil
-        panel?.orderOut(nil)
-        panel = nil
     }
 
     // MARK: Notch hover

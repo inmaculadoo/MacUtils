@@ -27,6 +27,9 @@ final class CaptureModule: LigeroModule, MenuContributing {
     private var tokens: [HotKeyToken] = []
     private var overlay: SelectionOverlay?
     private var pins: [PinWindow] = []
+    /// The screenshot/OCR in flight; cancelled by stop() so nothing lands on
+    /// the clipboard or the screen after the module is off.
+    private var work: Task<Void, Never>?
 
     init(context: AppContext) {
         self.context = context
@@ -44,6 +47,8 @@ final class CaptureModule: LigeroModule, MenuContributing {
     }
 
     func stop() {
+        work?.cancel()
+        work = nil
         for t in tokens { context.hotKeys.unregister(t) }
         tokens.removeAll()
         overlay?.dismiss()
@@ -73,7 +78,10 @@ final class CaptureModule: LigeroModule, MenuContributing {
             guard let self else { return }
             self.overlay = nil
             guard let selection else { return }
-            Task { @MainActor in await self.capture(selection, mode: mode) }
+            self.work = Task { @MainActor [weak self] in
+                await self?.capture(selection, mode: mode)
+                self?.work = nil
+            }
         }
         self.overlay = overlay
         overlay.present()
@@ -98,12 +106,14 @@ final class CaptureModule: LigeroModule, MenuContributing {
             Self.tell(L("capture.error.title"), L("capture.error.permission"))
             return
         }
+        guard !Task.isCancelled else { return }
         switch mode {
         case .pin:
             output(image)
             pin(image, at: selection)
         case .text:
             let text = await Self.recognizeText(SendableImage(image: image))
+            guard !Task.isCancelled else { return }
             guard !text.isEmpty else {
                 // Say so: a silent beep left the old clipboard in place and
                 // looked like the OCR had copied the wrong thing.

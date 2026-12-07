@@ -81,7 +81,10 @@ final class ScrollModule: LigeroModule {
         if mice.isEmpty {
             removeTap()
         } else if tap == nil {
-            tap = EventTap(settings: settings)
+            let new = EventTap(settings: settings)
+            // A tap that failed to install must not count as installed, or
+            // the next mouse connection would never retry.
+            tap = new.isInstalled ? new : nil
         }
     }
 
@@ -160,6 +163,8 @@ private final class EventTap {
         Log.scroll.info("Event tap installed")
     }
 
+    var isInstalled: Bool { port != nil }
+
     func invalidate() {
         if let port {
             CGEvent.tapEnable(tap: port, enable: false)
@@ -176,8 +181,9 @@ private final class EventTap {
 
     fileprivate func handle(_ type: CGEventType, _ event: CGEvent) -> Unmanaged<CGEvent>? {
         switch type {
-        case .tapDisabledByTimeout:
-            // macOS disables a tap that is too slow; turn it back on.
+        case .tapDisabledByTimeout, .tapDisabledByUserInput:
+            // macOS disables a tap that is too slow (or around secure input);
+            // turn it back on.
             if let port { CGEvent.tapEnable(tap: port, enable: true) }
         case .scrollWheel:
             rewriteScroll(event)

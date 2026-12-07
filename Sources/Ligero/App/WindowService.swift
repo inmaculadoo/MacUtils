@@ -162,14 +162,28 @@ final class WindowService {
     }
 
     private func focusChanged(_ pid: pid_t) {
-        if let id = focusedWindowID(pid) { mru.touch(id) }
+        // An app launched after the service started may not have answered AX
+        // at launch, so it has no observer yet: by activation it normally
+        // does. Without this, clients that only listen to events (Snap's drag
+        // to edges) never heard of its windows.
+        if observers[pid] == nil, !clients.isEmpty { observe(pid) }
+        let previous = mru.items.first
+        if let id = focusedWindowID(pid) {
+            mru.touch(id)
+            // The window just left was being worked in: its thumbnail is
+            // stale. Drop it so the next switcher/Dock preview captures it.
+            if let previous, previous != id { thumbnails.remove(previous) }
+        }
         broadcast(.focused(pid))
     }
 
     fileprivate func axEvent(_ element: AXUIElement, _ notification: String) {
         var pid: pid_t = 0
         AXUIElementGetPid(element, &pid)
-        let id = Self.windowID(element)
+        // A destroyed element usually can't be asked for its window id any
+        // more; look it up in the cache before it is dropped, so clients
+        // (Ribbon) still learn which window went away.
+        let id = Self.windowID(element) ?? cache[pid]?.first(where: { CFEqual($0.element, element) })?.id
         switch notification {
         case kAXWindowCreatedNotification:
             cache.removeValue(forKey: pid)
@@ -206,7 +220,10 @@ final class WindowService {
             let pid = app.processIdentifier
             if pid == ProcessInfo.processInfo.processIdentifier { continue }
             let list = cachedWindows(app)
-            all += list.filter { onScreen.contains($0.id) || (includeMinimized && $0.isMinimized) }
+            // A hidden app (⌘H) has no on-screen windows but must stay
+            // reachable from the switcher.
+            let hidden = includeMinimized && app.isHidden
+            all += list.filter { onScreen.contains($0.id) || hidden || (includeMinimized && $0.isMinimized) }
         }
         let byID = Dictionary(all.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
         return mru.sorted(all.map(\.id)).compactMap { byID[$0] }
@@ -362,6 +379,8 @@ final class WindowService {
         let missing = ids.filter { thumbnails.peek($0) == nil }
         guard !missing.isEmpty, CGPreflightScreenCaptureAccess() else { return }
         let results = await Self.capture(ThumbnailRequest(ids: missing, maxWidth: maxWidth))
+        // The capture is async: if every client let go meanwhile, keep nothing.
+        guard isActive, !Task.isCancelled else { return }
         for t in results { thumbnails.set(t.id, t.image) }
     }
 

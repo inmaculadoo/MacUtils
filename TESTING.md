@@ -163,6 +163,7 @@ Condiciones concretas por módulo (anota los valores en esta tabla). Medido (15 
 ## Prioridad 3 — resto de módulos (activar uno a uno)
 
 ### Despierto (0.4.0)
+- [ ] *(0.4.4)* Con una sesión de «2 horas» activa, cambia «Mantener también la pantalla encendida» en Ajustes: la sesión sigue (no se apaga).
 > Si Amphetamine (u otra app parecida) está abierto, también mantiene el Mac despierto: para comprobar que el Mac vuelve a dormirse al acabar una sesión, ciérralo antes. La prueba de la aserción (`pmset -g assertions`, buscando el nombre de la nuestra) sí vale con Amphetamine abierto.
 - [x] Menú → Despierto → "1 hora": `pmset -g assertions` muestra `PreventUserIdleSystemSleep named: "Conde All In One: keep awake"` y el menú dice "Despierto hasta las …". "Apagar" la quita.
 - [ ] ⌃⌥⌘A activa "hasta que lo apague" y lo desactiva.
@@ -198,6 +199,7 @@ Condiciones concretas por módulo (anota los valores en esta tabla). Medido (15 
 - [ ] Con todo al 100 % no hay ningún tap (medición de batería).
 
 ### Ribbon (el más delicado: pruébalo con pocas ventanas sin importancia)
+- [ ] *(0.4.4)* Con el modo activo, mueve la separación en Ajustes: las columnas se recolocan con la nueva separación y el modo **no** se desactiva.
 > Nota: sin animaciones a propósito (regla de batería). Las columnas fuera de la vista se aparcan una encima de otra en el borde.
 - [ ] ⌃⌥⌘Space activa el modo: las ventanas de cada pantalla se colocan en columnas de izquierda a derecha.
 - [ ] Abre una ventana nueva: aparece a la derecha de la enfocada y las demás no cambian de tamaño.
