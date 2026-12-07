@@ -13,12 +13,6 @@ struct SwitcherSettingsView: View {
 
     var body: some View {
         Form {
-            Section {
-                HStack(spacing: 6) {
-                    ExperimentalBadge()
-                    Text(L("switcher.settings.experimentalHint")).font(.caption).foregroundStyle(.secondary)
-                }
-            }
             Section(L("switcher.settings.shortcuts")) {
                 HStack {
                     Text(L("switcher.settings.open"))

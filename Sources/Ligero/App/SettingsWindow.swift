@@ -224,7 +224,6 @@ struct GeneralSettingsView: View {
                         VStack(alignment: .leading, spacing: 2) {
                             HStack(spacing: 6) {
                                 Text(L(d.titleKey))
-                                if d.experimental { ExperimentalBadge() }
                             }
                             Text(L(d.summaryKey))
                                 .font(.caption)
@@ -269,18 +268,5 @@ struct PermissionRow: View {
                 Button(L("settings.openSystemSettings"), action: request)
             }
         }
-    }
-}
-
-/// Small "Experimental" capsule shown next to experimental modules.
-struct ExperimentalBadge: View {
-    var body: some View {
-        Text(L("settings.experimental"))
-            .font(.caption2.weight(.semibold))
-            .padding(.horizontal, 6)
-            .padding(.vertical, 1)
-            .background(Capsule().fill(Color.orange.opacity(0.2)))
-            .foregroundStyle(Color.orange)
-            .help(L("settings.experimental.help"))
     }
 }

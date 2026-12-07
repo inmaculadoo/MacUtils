@@ -14,13 +14,6 @@ struct RibbonSettingsView: View {
 
     var body: some View {
         Form {
-            Section {
-                HStack(spacing: 6) {
-                    ExperimentalBadge()
-                    Text(L("ribbon.settings.experimentalHint")).font(.caption).foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
             Section(L("ribbon.settings.shortcuts")) {
                 ForEach(RibbonAction.allCases, id: \.self) { action in
                     HStack {

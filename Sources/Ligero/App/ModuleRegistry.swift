@@ -49,9 +49,6 @@ struct ModuleDescriptor: Identifiable {
     let titleKey: String
     let summaryKey: String
     let requiredPermissions: Set<Permission>
-    /// Depends on AX/Tahoe behaviour that could not be verified in CI; shown
-    /// with an "Experimental" badge and off by default.
-    let experimental: Bool
     let make: @MainActor (AppContext) -> any LigeroModule
 
     @MainActor
@@ -59,10 +56,8 @@ struct ModuleDescriptor: Identifiable {
         _ type: M.Type,
         titleKey: String,
         summaryKey: String,
-        experimental: Bool = false,
         make: @escaping @MainActor (AppContext) -> M
     ) {
-        self.experimental = experimental
         self.id = M.id
         self.titleKey = titleKey
         self.summaryKey = summaryKey

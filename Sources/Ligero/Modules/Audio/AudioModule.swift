@@ -4,7 +4,7 @@ import LigeroCore
 import SwiftUI
 
 /// Per-app volume (0–150 %) and output device with Core Audio process taps
-/// (SPEC §4.11). EXPERIMENTAL.
+/// (SPEC §4.11).
 ///
 /// Cost model: property listeners only (process list, "is playing" per
 /// process, default output) — Core Audio calls them when something changes.
@@ -18,8 +18,7 @@ final class AudioModule: LigeroModule, MenuContributing {
     static let requiredPermissions: Set<Permission> = []
 
     static var descriptor: ModuleDescriptor {
-        ModuleDescriptor(AudioModule.self, titleKey: "module.audio.title", summaryKey: "module.audio.summary",
-                         experimental: true) { AudioModule(context: $0) }
+        ModuleDescriptor(AudioModule.self, titleKey: "module.audio.title", summaryKey: "module.audio.summary") { AudioModule(context: $0) }
     }
 
     private let context: AppContext

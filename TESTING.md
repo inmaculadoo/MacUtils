@@ -1,6 +1,6 @@
 # Qué probar en el Mac
 
-Orden de prueba: primero lo estable (**Prioridad 1 y 2**), después lo experimental (**Prioridad 3**), un módulo cada vez. Los módulos experimentales vienen desactivados y llevan la etiqueta «Experimental» en Ajustes.
+Orden de prueba: **Prioridad 1 y 2** primero y después **Prioridad 3**, un módulo cada vez. Los de la Prioridad 3 vienen desactivados por defecto.
 
 ## 0. Preparación
 
@@ -160,7 +160,7 @@ Condiciones concretas por módulo (anota los valores en esta tabla). Medido (15 
 
 ---
 
-## Prioridad 3 — experimentales (activar uno a uno)
+## Prioridad 3 — resto de módulos (activar uno a uno)
 
 ### Despierto (0.4.0)
 > Si Amphetamine (u otra app parecida) está abierto, también mantiene el Mac despierto: para comprobar que el Mac vuelve a dormirse al acabar una sesión, ciérralo antes. La prueba de la aserción (`pmset -g assertions`, buscando el nombre de la nuestra) sí vale con Amphetamine abierto.

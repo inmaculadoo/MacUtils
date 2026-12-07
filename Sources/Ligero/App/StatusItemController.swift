@@ -66,7 +66,7 @@ final class StatusItemController: NSObject, NSMenuDelegate {
             case .waitingForPermission:
                 title = L("menu.module.needsPermission", L(d.titleKey))
             case .off, .running:
-                title = d.experimental ? L("menu.module.experimental", L(d.titleKey)) : L(d.titleKey)
+                title = L(d.titleKey)
             }
             let entry = NSMenuItem(title: title, action: #selector(toggleModule(_:)), keyEquivalent: "")
             entry.target = self

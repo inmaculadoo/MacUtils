@@ -3,7 +3,7 @@ import ApplicationServices
 import LigeroCore
 import SwiftUI
 
-/// Window previews when hovering Dock icons (SPEC §4.6). EXPERIMENTAL.
+/// Window previews when hovering Dock icons (SPEC §4.6).
 ///
 /// Mechanism (as DockDoor): an AXObserver on the Dock process for
 /// `kAXSelectedChildrenChangedNotification` on its icon list, which the Dock
@@ -20,8 +20,7 @@ final class DockModule: LigeroModule {
     static let dockBundleID = "com.apple.dock"
 
     static var descriptor: ModuleDescriptor {
-        ModuleDescriptor(DockModule.self, titleKey: "module.dock.title", summaryKey: "module.dock.summary",
-                         experimental: true) { DockModule(context: $0) }
+        ModuleDescriptor(DockModule.self, titleKey: "module.dock.title", summaryKey: "module.dock.summary") { DockModule(context: $0) }
     }
 
     private let settings: DockSettings

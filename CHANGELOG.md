@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.2] — No more experimental labels
+
+### Changed
+- Switcher, Dock Previews, Audio and Ribbon are no longer marked
+  experimental: no "(experimental)" suffix in the menu, no badge or warning
+  in Settings. They are still off by default.
+
 ## [0.4.1] — Monitor and Capture fixes
 
 ### Fixed

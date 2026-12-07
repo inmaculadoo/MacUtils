@@ -94,9 +94,6 @@
 "settings.scroll.costHint" = "Sin ratón externo conectado, este módulo no hace nada. Con ratón, solo mira los eventos de scroll y de los botones laterales.";
 
 /* Infrastructure / Infraestructura */
-"menu.module.experimental" = "%@ (experimental)";
-"settings.experimental" = "Experimental";
-"settings.experimental.help" = "Depende de comportamientos de macOS que pueden cambiar entre versiones. Desactivado por defecto.";
 "module.downloads.title" = "Descargas — orden automático";
 "module.downloads.summary" = "Mueve las descargas terminadas a carpetas por tipo. Nunca borra nada y cada movimiento se puede deshacer.";
 "downloads.folder.images" = "Imágenes";
@@ -227,13 +224,12 @@
 "monitor.settings.interval" = "Actualizar cada %ld s";
 "monitor.settings.menuBarHint" = "Es la única opción de Conde All In One que se despierta periódicamente. Está desactivada por defecto; cuanto mayor el intervalo, menos batería gasta.";
 
-/* Switcher (experimental) */
+/* Switcher */
 "module.switcher.title" = "Switcher — ventanas con vista previa";
 "module.switcher.summary" = "⌥Tab muestra todas las ventanas del Space actual con miniatura. Escribe para buscar.";
 "switcher.noMatches" = "Ninguna ventana coincide";
 "switcher.hint" = "Escribe para buscar · ⌘W cerrar · ⌘M minimizar · ⌘Q salir de la app · Esc cancelar";
 "settings.tab.switcher" = "Switcher";
-"switcher.settings.experimentalHint" = "Depende del comportamiento de Accesibilidad, que puede cambiar entre versiones de macOS.";
 "switcher.settings.shortcuts" = "Atajos";
 "switcher.settings.open" = "Abrir / siguiente ventana";
 "switcher.settings.reverse" = "Ventana anterior";
@@ -241,7 +237,7 @@
 "switcher.settings.showThumbnails" = "Mostrar miniaturas de las ventanas";
 "switcher.settings.thumbnailsHint" = "Necesita Grabación de pantalla. Las miniaturas se toman una vez al abrir el switcher y se guardan hasta que la ventana cambia. Sin el permiso se muestran los iconos de las apps.";
 
-/* Dock Previews (experimental) */
+/* Dock Previews */
 "module.dock.title" = "Dock Previews — vistas previas del Dock";
 "module.dock.summary" = "Pasa el ratón por un icono del Dock para ver sus ventanas; haz clic en una para ir a ella.";
 "dock.minimize" = "Minimizar";
@@ -250,7 +246,6 @@
 "dock.click.minimize" = "Minimizar sus ventanas";
 "dock.click.hide" = "Ocultar la app";
 "settings.tab.dock" = "Dock";
-"dock.settings.experimentalHint" = "Depende de cómo el Dock informa del icono bajo el ratón, que puede cambiar entre versiones de macOS.";
 "dock.settings.previews" = "Vistas previas";
 "dock.settings.showPreviews" = "Mostrar vistas previas al pasar por un icono";
 "dock.settings.click" = "Clic en la app activa";
@@ -258,7 +253,7 @@
 "dock.settings.clickHint" = "Cualquier opción distinta de «Nada» vigila los clics del ratón con un event tap mientras está activa.";
 
 
-/* Audio (experimental) */
+/* Audio */
 "module.audio.title" = "Audio — volumen por app";
 "module.audio.summary" = "Un deslizador por app de 0 a 150 %, silenciar y una salida de audio distinta por app.";
 "audio.menu.title" = "Mezclador de audio";
@@ -269,7 +264,7 @@
 "audio.percent" = "%ld %%";
 "audio.mute" = "Silenciar";
 
-/* Ribbon (experimental) */
+/* Ribbon */
 "module.ribbon.title" = "Ribbon — ventanas en tira";
 "module.ribbon.summary" = "Se activa con un atajo: las ventanas se vuelven columnas de ancho fijo que se desplazan en horizontal. Al desactivarlo, cada ventana vuelve a su sitio.";
 "ribbon.menu.turnOn" = "Activar modo Ribbon";
@@ -293,7 +288,6 @@
 "ribbon.width.threeQuarters" = "¾";
 "ribbon.width.full" = "Completo";
 "settings.tab.ribbon" = "Ribbon";
-"ribbon.settings.experimentalHint" = "Experimental: mueve ventanas de verdad. Pruébalo primero con unas pocas sin importancia.";
 "ribbon.settings.shortcuts" = "Atajos";
 "ribbon.settings.layout" = "Disposición";
 "ribbon.settings.defaultWidth" = "Ancho de las columnas nuevas";

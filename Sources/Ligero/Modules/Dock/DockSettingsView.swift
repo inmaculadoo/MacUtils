@@ -8,12 +8,6 @@ struct DockSettingsView: View {
 
     var body: some View {
         Form {
-            Section {
-                HStack(spacing: 6) {
-                    ExperimentalBadge()
-                    Text(L("dock.settings.experimentalHint")).font(.caption).foregroundStyle(.secondary)
-                }
-            }
             Section(L("dock.settings.previews")) {
                 Toggle(L("dock.settings.showPreviews"), isOn: Binding(
                     get: { settings.showPreviews },

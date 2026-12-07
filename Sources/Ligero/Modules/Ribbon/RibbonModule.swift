@@ -2,7 +2,7 @@ import AppKit
 import ApplicationServices
 import LigeroCore
 
-/// Windows in a horizontal strip per display (SPEC §4.12). EXPERIMENTAL.
+/// Windows in a horizontal strip per display (SPEC §4.12).
 ///
 /// The module itself only registers hotkeys. The tiling mode is switched on
 /// with a shortcut; only then does it use the WindowService events (window
@@ -17,8 +17,7 @@ final class RibbonModule: LigeroModule, MenuContributing {
     static let requiredPermissions: Set<Permission> = [.accessibility]
 
     static var descriptor: ModuleDescriptor {
-        ModuleDescriptor(RibbonModule.self, titleKey: "module.ribbon.title", summaryKey: "module.ribbon.summary",
-                         experimental: true) { RibbonModule(context: $0) }
+        ModuleDescriptor(RibbonModule.self, titleKey: "module.ribbon.title", summaryKey: "module.ribbon.summary") { RibbonModule(context: $0) }
     }
 
     private let context: AppContext

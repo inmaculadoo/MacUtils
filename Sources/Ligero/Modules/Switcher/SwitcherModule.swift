@@ -2,7 +2,7 @@ import AppKit
 import LigeroCore
 import SwiftUI
 
-/// ⌥Tab window switcher with thumbnails (SPEC §4.5). EXPERIMENTAL.
+/// ⌥Tab window switcher with thumbnails (SPEC §4.5).
 ///
 /// Idle cost is zero: Carbon hotkeys plus the event-driven WindowService.
 /// Key monitors exist only while the panel is open. Thumbnails are captured
@@ -14,8 +14,7 @@ final class SwitcherModule: LigeroModule {
     static let requiredPermissions: Set<Permission> = [.accessibility]
 
     static var descriptor: ModuleDescriptor {
-        ModuleDescriptor(SwitcherModule.self, titleKey: "module.switcher.title", summaryKey: "module.switcher.summary",
-                         experimental: true) { SwitcherModule(context: $0) }
+        ModuleDescriptor(SwitcherModule.self, titleKey: "module.switcher.title", summaryKey: "module.switcher.summary") { SwitcherModule(context: $0) }
     }
 
     private let context: AppContext
